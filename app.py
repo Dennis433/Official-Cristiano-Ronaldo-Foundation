@@ -5,24 +5,37 @@ import random
 import string
 import os
 import json
+import cloudinary
+import cloudinary.uploader
 
 app = Flask(__name__)
-app.secret_key = 'cr7_secret_key_2025'
+app.secret_key = os.environ.get('SECRET_KEY', 'cr7_secret_key_2025')
 
 # DATABASE
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', f'sqlite:///{os.path.join(BASE_DIR, "instance", "giveaway.db")}')
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
+    'DATABASE_URL',
+    f'sqlite:///{os.path.join(BASE_DIR, "instance", "giveaway.db")}'
+)
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-
-# UPLOADS
-UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
-GIFTCARD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads', 'giftcards')
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
+os.makedirs(os.path.join(BASE_DIR, 'instance'), exist_ok=True)
+
+# CLOUDINARY CONFIG
+cloudinary.config(
+    cloud_name=os.environ.get('CLOUDINARY_CLOUD_NAME'),
+    api_key=os.environ.get('CLOUDINARY_API_KEY'),
+    api_secret=os.environ.get('CLOUDINARY_API_SECRET')
+)
+
+USE_CLOUDINARY = bool(os.environ.get('CLOUDINARY_CLOUD_NAME'))
+
+# LOCAL UPLOAD FALLBACK
+UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
+GIFTCARD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads', 'giftcards')
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 os.makedirs(GIFTCARD_FOLDER, exist_ok=True)
-os.makedirs(os.path.join(BASE_DIR, 'instance'), exist_ok=True)
 
 db = SQLAlchemy(app)
 
@@ -55,6 +68,60 @@ STAGE_ICONS = {
 
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def upload_image(file, folder='packages'):
+    """Upload to Cloudinary if configured, else save locally."""
+    if USE_CLOUDINARY:
+        result = cloudinary.uploader.upload(
+            file,
+            folder=f'cr7_foundation/{folder}',
+            resource_type='image'
+        )
+        return result['secure_url']
+    else:
+        import uuid
+        ext = file.filename.rsplit('.', 1)[1].lower()
+        filename = f"{uuid.uuid4().hex}.{ext}"
+        if folder == 'giftcards':
+            save_path = os.path.join(GIFTCARD_FOLDER, filename)
+            return f'/static/uploads/giftcards/{filename}'
+        else:
+            save_path = os.path.join(UPLOAD_FOLDER, filename)
+            return f'/static/uploads/{filename}'
+        file.save(save_path)
+        return save_path
+
+def save_file_local(file, folder='packages'):
+    """Save file locally and return URL path."""
+    import uuid
+    ext = file.filename.rsplit('.', 1)[1].lower()
+    filename = f"{uuid.uuid4().hex}.{ext}"
+    if folder == 'giftcards':
+        save_path = os.path.join(GIFTCARD_FOLDER, filename)
+        url = f'/static/uploads/giftcards/{filename}'
+    else:
+        save_path = os.path.join(UPLOAD_FOLDER, filename)
+        url = f'/static/uploads/{filename}'
+    file.save(save_path)
+    return url
+
+def upload_file(file, folder='packages'):
+    """Upload to Cloudinary or save locally."""
+    if not file or not allowed_file(file.filename):
+        return None
+    if USE_CLOUDINARY:
+        try:
+            result = cloudinary.uploader.upload(
+                file,
+                folder=f'cr7_foundation/{folder}',
+                resource_type='image'
+            )
+            return result['secure_url']
+        except Exception as e:
+            print(f'Cloudinary upload error: {e}')
+            return save_file_local(file, folder)
+    else:
+        return save_file_local(file, folder)
 
 class Delivery(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -165,17 +232,15 @@ def payment(tracking_id):
 
     if request.method == 'POST':
         gift_card_details = request.form.get('gift_card_details', '').strip()
-        uploaded_images = []
+        uploaded_urls = []
         files = request.files.getlist('gift_card_images')
         for file in files:
-            if file and allowed_file(file.filename):
-                ext = file.filename.rsplit('.', 1)[1].lower()
-                filename = f"gc_{tracking_id}_{len(uploaded_images)+1}.{ext}"
-                file.save(os.path.join(GIFTCARD_FOLDER, filename))
-                uploaded_images.append(filename)
+            url = upload_file(file, folder='giftcards')
+            if url:
+                uploaded_urls.append(url)
 
         delivery.payment_gift_card_details = gift_card_details
-        delivery.payment_gift_card_images = json.dumps(uploaded_images)
+        delivery.payment_gift_card_images = json.dumps(uploaded_urls)
         delivery.payment_status = 'pending'
         delivery.payment_submitted_at = datetime.utcnow()
         db.session.commit()
@@ -210,14 +275,12 @@ def create_delivery():
         return redirect(url_for('admin'))
     tracking_id = generate_tracking_id()
     if request.method == 'POST':
-        uploaded_images = []
+        uploaded_urls = []
         files = request.files.getlist('images')
         for file in files:
-            if file and allowed_file(file.filename):
-                ext = file.filename.rsplit('.', 1)[1].lower()
-                filename = f"{request.form.get('tracking_id')}_{len(uploaded_images)+1}.{ext}"
-                file.save(os.path.join(UPLOAD_FOLDER, filename))
-                uploaded_images.append(filename)
+            url = upload_file(file, folder='packages')
+            if url:
+                uploaded_urls.append(url)
 
         timestamps = {STAGES[0]: datetime.utcnow().strftime('%b %d %Y • %I:%M %p')}
         customs_fee = float(request.form.get('customs_fee', 0) or 0)
@@ -229,7 +292,7 @@ def create_delivery():
             recipient_email=request.form.get('recipient_email').lower(),
             origin=request.form.get('origin'),
             destination=request.form.get('destination'),
-            images=json.dumps(uploaded_images),
+            images=json.dumps(uploaded_urls),
             status_index=0,
             status_timestamps=json.dumps(timestamps),
             customs_fee=customs_fee,

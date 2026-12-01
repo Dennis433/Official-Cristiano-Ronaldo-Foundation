@@ -53,7 +53,7 @@
                     {% if p.get_giftcard_images() %}
                     <div class="giftcard-images">
                         {% for img in p.get_giftcard_images() %}
-                        <img src="{{ url_for('static', filename='uploads/giftcards/' + img) }}" alt="Gift card" onclick="openAdminLightbox(this.src)">
+                        <img src="{{ img }}" alt="Gift card" onclick="openAdminLightbox('{{ img }}')">
                         {% endfor %}
                     </div>
                     {% endif %}
