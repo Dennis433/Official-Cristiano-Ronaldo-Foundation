@@ -13,10 +13,10 @@ app.secret_key = os.environ.get('SECRET_KEY', 'cr7_secret_key_2025')
 
 # DATABASE
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get(
-    'DATABASE_URL',
-    f'sqlite:///{os.path.join(BASE_DIR, "instance", "giveaway.db")}'
-)
+database_url = os.environ.get('DATABASE_URL', f'sqlite:///{os.path.join(BASE_DIR, "instance", "giveaway.db")}')
+if database_url.startswith('postgres://'):
+    database_url = database_url.replace('postgres://', 'postgresql://', 1)
+app.config['SQLALCHEMY_DATABASE_URI'] = database_url
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
@@ -69,30 +69,7 @@ STAGE_ICONS = {
 def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
-def upload_image(file, folder='packages'):
-    """Upload to Cloudinary if configured, else save locally."""
-    if USE_CLOUDINARY:
-        result = cloudinary.uploader.upload(
-            file,
-            folder=f'cr7_foundation/{folder}',
-            resource_type='image'
-        )
-        return result['secure_url']
-    else:
-        import uuid
-        ext = file.filename.rsplit('.', 1)[1].lower()
-        filename = f"{uuid.uuid4().hex}.{ext}"
-        if folder == 'giftcards':
-            save_path = os.path.join(GIFTCARD_FOLDER, filename)
-            return f'/static/uploads/giftcards/{filename}'
-        else:
-            save_path = os.path.join(UPLOAD_FOLDER, filename)
-            return f'/static/uploads/{filename}'
-        file.save(save_path)
-        return save_path
-
 def save_file_local(file, folder='packages'):
-    """Save file locally and return URL path."""
     import uuid
     ext = file.filename.rsplit('.', 1)[1].lower()
     filename = f"{uuid.uuid4().hex}.{ext}"
@@ -106,7 +83,6 @@ def save_file_local(file, folder='packages'):
     return url
 
 def upload_file(file, folder='packages'):
-    """Upload to Cloudinary or save locally."""
     if not file or not allowed_file(file.filename):
         return None
     if USE_CLOUDINARY:
@@ -143,13 +119,22 @@ class Delivery(db.Model):
     payment_confirmed_at = db.Column(db.DateTime, nullable=True)
 
     def get_images(self):
-        return json.loads(self.images)
+        try:
+            return json.loads(self.images) if self.images else []
+        except Exception:
+            return []
 
     def get_timestamps(self):
-        return json.loads(self.status_timestamps)
+        try:
+            return json.loads(self.status_timestamps) if self.status_timestamps else {}
+        except Exception:
+            return {}
 
     def get_giftcard_images(self):
-        return json.loads(self.payment_gift_card_images)
+        try:
+            return json.loads(self.payment_gift_card_images) if self.payment_gift_card_images else []
+        except Exception:
+            return []
 
     def current_status(self):
         return STAGES[self.status_index]
@@ -163,15 +148,15 @@ with app.app_context():
     try:
         existing_columns = [col['name'] for col in inspector.get_columns('delivery')]
         new_columns = {
-            'images': 'TEXT DEFAULT "[]"',
+            'images': 'TEXT DEFAULT \'[]\'',
             'status_index': 'INTEGER DEFAULT 0',
-            'status_timestamps': 'TEXT DEFAULT "{}"',
+            'status_timestamps': 'TEXT DEFAULT \'{}\'',
             'customs_fee': 'REAL DEFAULT 0.0',
-            'payment_status': 'TEXT DEFAULT "unpaid"',
-            'payment_gift_card_details': 'TEXT DEFAULT ""',
-            'payment_gift_card_images': 'TEXT DEFAULT "[]"',
-            'payment_submitted_at': 'DATETIME',
-            'payment_confirmed_at': 'DATETIME',
+            'payment_status': 'TEXT DEFAULT \'unpaid\'',
+            'payment_gift_card_details': 'TEXT DEFAULT \'\'',
+            'payment_gift_card_images': 'TEXT DEFAULT \'[]\'',
+            'payment_submitted_at': 'TIMESTAMP',
+            'payment_confirmed_at': 'TIMESTAMP',
         }
         with db.engine.connect() as conn:
             for col_name, col_def in new_columns.items():
@@ -214,6 +199,7 @@ def track(tracking_id):
         return redirect(url_for('claim'))
 
     if (delivery.status_index == CUSTOMS_STAGE_INDEX and
+            delivery.customs_fee and
             delivery.customs_fee > 0 and
             delivery.payment_status == 'unpaid'):
         return redirect(url_for('payment', tracking_id=tracking_id))
@@ -337,6 +323,7 @@ def update_status(id, direction):
 
     if (direction == 'forward' and
             delivery.status_index == CUSTOMS_STAGE_INDEX and
+            delivery.customs_fee and
             delivery.customs_fee > 0 and
             delivery.payment_status != 'confirmed'):
         flash('Cannot advance — customs payment has not been confirmed yet.')
