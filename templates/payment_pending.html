@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Pending | Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">Cristiano Ronaldo <span>Foundation</span></a>
+        <div class="nav-right">
+            <a href="/" class="nav-link">Home</a>
+        </div>
+    </nav>
+
+    <section class="pending-page">
+        <div class="pending-box">
+
+            <div class="pending-icon">⏳</div>
+            <p class="hero-label" style="text-align:center">PAYMENT SUBMITTED</p>
+            <h1>AWAITING<br><span>CONFIRMATION</span></h1>
+
+            <p class="pending-sub">Your gift card payment has been received by our team. We are currently verifying the details. This usually takes between <strong>1 to 24 hours</strong>.</p>
+
+            <div class="pending-info">
+                <div class="payment-info-row">
+                    <span>Tracking ID</span>
+                    <strong>{{ delivery.tracking_id }}</strong>
+                </div>
+                <div class="payment-info-row">
+                    <span>Recipient</span>
+                    <strong>{{ delivery.recipient_name }}</strong>
+                </div>
+                <div class="payment-info-row">
+                    <span>Amount</span>
+                    <strong>${{ "%.2f"|format(delivery.customs_fee) }} USD</strong>
+                </div>
+                <div class="payment-info-row">
+                    <span>Submitted</span>
+                    <strong>{{ delivery.payment_submitted_at.strftime('%b %d, %Y • %I:%M %p') if delivery.payment_submitted_at else 'Just now' }}</strong>
+                </div>
+                <div class="payment-info-row">
+                    <span>Status</span>
+                    <strong class="status-pending-text">🟡 Verification in Progress</strong>
+                </div>
+            </div>
+
+            <div class="pending-steps">
+                <div class="pending-step done">
+                    <span>✅</span>
+                    <p>Gift card submitted</p>
+                </div>
+                <div class="pending-step active">
+                    <span>🔍</span>
+                    <p>Payment being verified by our team</p>
+                </div>
+                <div class="pending-step">
+                    <span>📦</span>
+                    <p>Package released for delivery</p>
+                </div>
+            </div>
+
+            <p class="form-note" style="margin-top:24px">Once confirmed you will be able to track your package progress. You do not need to stay on this page — come back anytime using your tracking number and email.</p>
+
+            <a href="/" class="btn-primary" style="margin-top:28px; display:inline-block">← Back to Home</a>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

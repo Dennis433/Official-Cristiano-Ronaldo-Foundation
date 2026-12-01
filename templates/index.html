@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <div class="logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+        <div class="nav-right" id="nav-right">
+            <a href="#about" class="nav-link">About</a>
+            <a href="#prizes" class="nav-link">Prizes</a>
+            <a href="#why" class="nav-link">Why Join</a>
+            <a href="#faq" class="nav-link">FAQ</a>
+            <a href="/claim" class="nav-btn">Claim Prize</a>
+            <div class="lang-selector">
+                <button class="lang-btn" onclick="toggleLangMenu()">🌐 Language</button>
+                <div class="lang-menu" id="lang-menu">
+                    <input type="text" class="lang-search" placeholder="Search language..." onkeyup="filterLangs(this)">
+                    <div class="lang-list" id="lang-list">
+                        <div onclick="triggerTranslation('en')">🇬🇧 English</div>
+                        <div onclick="triggerTranslation('fr')">🇫🇷 French</div>
+                        <div onclick="triggerTranslation('es')">🇪🇸 Spanish</div>
+                        <div onclick="triggerTranslation('pt')">🇵🇹 Portuguese</div>
+                        <div onclick="triggerTranslation('ar')">🇸🇦 Arabic</div>
+                        <div onclick="triggerTranslation('de')">🇩🇪 German</div>
+                        <div onclick="triggerTranslation('it')">🇮🇹 Italian</div>
+                        <div onclick="triggerTranslation('ru')">🇷🇺 Russian</div>
+                        <div onclick="triggerTranslation('zh-CN')">🇨🇳 Chinese</div>
+                        <div onclick="triggerTranslation('ja')">🇯🇵 Japanese</div>
+                        <div onclick="triggerTranslation('ko')">🇰🇷 Korean</div>
+                        <div onclick="triggerTranslation('hi')">🇮🇳 Hindi</div>
+                        <div onclick="triggerTranslation('sw')">🇰🇪 Swahili</div>
+                        <div onclick="triggerTranslation('yo')">🇳🇬 Yoruba</div>
+                        <div onclick="triggerTranslation('ha')">🇳🇬 Hausa</div>
+                        <div onclick="triggerTranslation('ig')">🇳🇬 Igbo</div>
+                        <div onclick="triggerTranslation('am')">🇪🇹 Amharic</div>
+                        <div onclick="triggerTranslation('tr')">🇹🇷 Turkish</div>
+                        <div onclick="triggerTranslation('nl')">🇳🇱 Dutch</div>
+                        <div onclick="triggerTranslation('pl')">🇵🇱 Polish</div>
+                        <div onclick="triggerTranslation('id')">🇮🇩 Indonesian</div>
+                        <div onclick="triggerTranslation('ms')">🇲🇾 Malay</div>
+                        <div onclick="triggerTranslation('th')">🇹🇭 Thai</div>
+                        <div onclick="triggerTranslation('vi')">🇻🇳 Vietnamese</div>
+                        <div onclick="triggerTranslation('ro')">🇷🇴 Romanian</div>
+                        <div onclick="triggerTranslation('uk')">🇺🇦 Ukrainian</div>
+                        <div onclick="triggerTranslation('bn')">🇧🇩 Bengali</div>
+                        <div onclick="triggerTranslation('fa')">🇮🇷 Persian</div>
+                        <div onclick="triggerTranslation('ur')">🇵🇰 Urdu</div>
+                        <div onclick="triggerTranslation('so')">🇸🇴 Somali</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+        <div class="hero-content">
+            <div class="hero-tag">🌍 CRISTIANO RONALDO FOUNDATION — 2025</div>
+            <h1>YOU'VE BEEN<br><span>CHOSEN.</span></h1>
+            <p class="hero-sub">The Cristiano Ronaldo Foundation is giving back to the most loyal and less privileged fans across the globe. Real prizes. Free delivery. Zero catch.</p>
+            <div class="hero-actions">
+                <a href="/claim" class="btn-primary">Claim Your Prize →</a>
+                <a href="#about" class="btn-ghost">Learn More</a>
+            </div>
+        </div>
+        <div class="hero-badge">
+            <span>⚽</span>
+            <p>100%</p>
+            <small>FREE DELIVERY</small>
+        </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <div class="stats-strip">
+        <div class="stat">
+            <h3>10,000+</h3>
+            <p>Winners Worldwide</p>
+        </div>
+        <div class="stat">
+            <h3>50+</h3>
+            <p>Countries Reached</p>
+        </div>
+        <div class="stat">
+            <h3>100%</h3>
+            <p>Free Delivery</p>
+        </div>
+        <div class="stat">
+            <h3>CR7</h3>
+            <p>Officially Endorsed</p>
+        </div>
+    </div>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+        <div class="about-text">
+            <p class="section-label">ABOUT THE FOUNDATION</p>
+            <h2>More Than Just<br>a Giveaway</h2>
+            <p>The Cristiano Ronaldo Foundation Fan Reward Program is an official initiative backed by Cristiano Ronaldo's management team to celebrate the fans who have stood by him through every goal, every trophy, and every chapter of his legendary career.</p>
+            <p>This program was designed with one mission — to give back to the people who matter most. Whether you are a lifelong supporter or someone who has admired CR7 from afar, this program is our way of saying thank you.</p>
+            <p>Every winner is carefully selected by our team based on fan engagement, loyalty, and personal circumstances. We prioritize fans from less privileged backgrounds to ensure the prizes reach those who truly deserve them.</p>
+        </div>
+        <div class="about-card">
+            <div class="card-inner">
+                <span class="card-icon">🏆</span>
+                <h3>Winner's Package</h3>
+                <p>Every selected fan receives a curated package handpicked by the foundation team and shipped completely free of charge.</p>
+                <hr>
+                <ul class="perks" style="margin-top:0">
+                    <li>✅ Signed Merchandise</li>
+                    <li>✅ CR7 Brand Products</li>
+                    <li>✅ Exclusive Fan Packages</li>
+                    <li>✅ Zero Cost to Winners</li>
+                </ul>
+                <hr>
+                <p class="card-note">Delivery handled by our certified logistics partners globally.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY PARTICIPATE -->
+    <section class="why-section" id="why">
+        <p class="section-label center">WHY PARTICIPATE</p>
+        <h2 class="center">Real Reasons to Claim<br>Your Prize Today</h2>
+        <p class="section-sub center">Thousands of fans have already received their prizes. Here is why you should not miss out.</p>
+        <div class="why-grid">
+            <div class="why-card">
+                <div class="why-icon">🎯</div>
+                <h4>You Were Personally Selected</h4>
+                <p>This is not a lottery or a random draw. Our team reviewed thousands of fan profiles and personally selected you based on your loyalty and engagement with CR7. Your name was chosen deliberately — that means something.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">📦</div>
+                <h4>Your Prize Is Already Packed</h4>
+                <p>Once selected, your prize package is prepared and held at our warehouse awaiting your claim. If you do not claim it within the deadline, it gets reassigned to another fan. Do not let someone else receive what is meant for you.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">🌍</div>
+                <h4>We Ship Anywhere in the World</h4>
+                <p>No matter where you live — Africa, Asia, Europe, the Americas — our certified logistics partners deliver to over 150 countries worldwide. Distance is never a barrier to receiving your prize.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">💸</div>
+                <h4>It Costs You Absolutely Nothing</h4>
+                <p>There are no hidden charges, no customs fees, no delivery costs — nothing. The foundation covers every single expense from packaging to your doorstep. If anyone asks you to pay, they are not from us.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">🔐</div>
+                <h4>Your Privacy is Fully Protected</h4>
+                <p>We only collect the information needed to deliver your prize. Your data is never shared with third parties. Our platform uses encrypted connections to keep all your personal details completely secure.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">⚡</div>
+                <h4>Fast and Simple Process</h4>
+                <p>The entire claim process takes less than 2 minutes. Enter your email and tracking number, confirm your details, and your package is dispatched within 2 to 3 business days. No forms, no phone calls, no stress.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">🤝</div>
+                <h4>Supporting a Greater Mission</h4>
+                <p>The Cristiano Ronaldo Foundation goes beyond football. By participating, you become part of a movement that supports education, health, and opportunity for underprivileged children worldwide — all while receiving your own reward.</p>
+            </div>
+            <div class="why-card">
+                <div class="why-icon">🏅</div>
+                <h4>Exclusive Items You Cannot Buy</h4>
+                <p>Many of the prizes in our collection are not available for public purchase anywhere in the world. Signed jerseys, limited edition bundles, and collector's items — these are exclusive to foundation winners only.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- PRIZES -->
+    <section class="prizes" id="prizes">
+        <p class="section-label center">WHAT YOU COULD WIN</p>
+        <h2 class="center">The Prize Collection</h2>
+        <p class="section-sub center">Winners receive one or more items from our exclusive Cristiano Ronaldo Foundation prize collection</p>
+        <div class="prizes-grid">
+            <div class="prize-card">
+                <div class="prize-icon">👕</div>
+                <h4>Signed Jersey</h4>
+                <p>Official CR7 match jersey personally autographed and authenticated by the foundation.</p>
+            </div>
+            <div class="prize-card">
+                <div class="prize-icon">👟</div>
+                <h4>CR7 Footwear</h4>
+                <p>Exclusive Nike x CR7 football boots from the latest collection, shipped in original packaging.</p>
+            </div>
+            <div class="prize-card">
+                <div class="prize-icon">🧴</div>
+                <h4>CR7 Fragrance Set</h4>
+                <p>The official CR7 fragrance and grooming collection — a premium gift set for true fans.</p>
+            </div>
+            <div class="prize-card">
+                <div class="prize-icon">🏅</div>
+                <h4>Collectible Bundle</h4>
+                <p>Limited edition CR7 memorabilia including posters, trading cards, and a certificate of authenticity.</p>
+            </div>
+            <div class="prize-card">
+                <div class="prize-icon">🎁</div>
+                <h4>Mystery Box</h4>
+                <p>A surprise selection of CR7 branded items curated exclusively for the foundation reward program.</p>
+            </div>
+            <div class="prize-card">
+                <div class="prize-icon">💳</div>
+                <h4>Gift Card</h4>
+                <p>Official CR7 store gift card redeemable on the full range of CR7 branded products online.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="steps" id="how">
+        <p class="section-label center">HOW IT WORKS</p>
+        <h2 class="center">Simple. Fast. Free.</h2>
+        <div class="steps-grid">
+            <div class="step">
+                <div class="step-num">01</div>
+                <h4>Get Notified</h4>
+                <p>You receive an official notification via email or SMS confirming your selection as a winner along with your unique tracking number.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">02</div>
+                <h4>Verify Your Code</h4>
+                <p>Visit this website and enter your email and unique tracking number to verify your win and confirm your identity.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">03</div>
+                <h4>Track Your Package</h4>
+                <p>Once verified, you can track your prize in real time — from our warehouse all the way to your front door.</p>
+            </div>
+            <div class="step">
+                <div class="step-num">04</div>
+                <h4>Receive Your Prize</h4>
+                <p>Sit back and relax. Your package will arrive at your door within 7–14 business days at absolutely no cost to you.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ELIGIBILITY -->
+    <section class="eligibility">
+        <div class="eligibility-inner">
+            <div class="elig-left">
+                <p class="section-label">ELIGIBILITY</p>
+                <h2>Who Can<br>Participate?</h2>
+                <p>This program is open to Cristiano Ronaldo fans worldwide. There are no entry fees, no subscriptions, and no hidden requirements. Winners are selected directly by the foundation.</p>
+                <p>We especially prioritize fans from developing nations and those from less privileged backgrounds — because everyone deserves to feel like a champion.</p>
+            </div>
+            <div class="elig-right">
+                <div class="elig-item">
+                    <span>🌍</span>
+                    <div>
+                        <h5>Open Worldwide</h5>
+                        <p>Winners selected from over 50 countries across every continent.</p>
+                    </div>
+                </div>
+                <div class="elig-item">
+                    <span>🆓</span>
+                    <div>
+                        <h5>Completely Free</h5>
+                        <p>No purchase, payment, or entry fee is ever required to claim your prize.</p>
+                    </div>
+                </div>
+                <div class="elig-item">
+                    <span>✉️</span>
+                    <div>
+                        <h5>Official Notification</h5>
+                        <p>All winners are contacted directly by the foundation via email or SMS.</p>
+                    </div>
+                </div>
+                <div class="elig-item">
+                    <span>🔒</span>
+                    <div>
+                        <h5>Safe & Verified</h5>
+                        <p>Every claim is verified by our team before any delivery is dispatched.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+        <p class="section-label center">FREQUENTLY ASKED QUESTIONS</p>
+        <h2 class="center">Got Questions?</h2>
+        <div class="faq-grid">
+            <div class="faq-item">
+                <h5>Is this program real?</h5>
+                <p>Yes. This is an official foundation-managed program backed by CR7's management team. All winners are verified before any prize is dispatched.</p>
+            </div>
+            <div class="faq-item">
+                <h5>How do I know if I won?</h5>
+                <p>Winners are contacted directly via email or SMS with an official message containing their unique tracking number. No tracking number means you have not been selected yet.</p>
+            </div>
+            <div class="faq-item">
+                <h5>Do I need to pay anything?</h5>
+                <p>Absolutely not. This program is 100% free for all winners. You will never be asked to pay for shipping, customs, taxes, or anything else.</p>
+            </div>
+            <div class="faq-item">
+                <h5>How long does delivery take?</h5>
+                <p>Once your claim is verified, your package is dispatched within 2–3 business days and typically arrives within 7–14 business days depending on your location.</p>
+            </div>
+            <div class="faq-item">
+                <h5>Can I track my package?</h5>
+                <p>Yes. After entering your email and tracking number on the claim page, you will be able to see the full status of your delivery in real time.</p>
+            </div>
+            <div class="faq-item">
+                <h5>What if my tracking number does not work?</h5>
+                <p>Double check the number and email sent to you for any typos. If the issue persists, contact the foundation directly using the details provided in your notification email.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- NOTICE -->
+    <section class="notice">
+        <div class="notice-inner">
+            <span>⚠️</span>
+            <div>
+                <h5>Official Warning</h5>
+                <p>Beware of scammers impersonating this program. The Cristiano Ronaldo Foundation will <strong>never</strong> ask winners for money, bank details, or any form of payment. If anyone contacts you asking for payment to release your prize, report them immediately. All official communications come through verified foundation channels only.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="cta-section" id="claim">
+        <div class="cta-box">
+            <p class="section-label center">READY TO CLAIM?</p>
+            <h2>Your Prize Is Waiting</h2>
+            <p>If you have received your tracking number, do not wait. Enter it now and start tracking your prize delivery.</p>
+            <a href="/claim" class="btn-primary large">Track My Prize →</a>
+            <p class="cta-note">🔒 Secure &nbsp;|&nbsp; No payment required &nbsp;|&nbsp; Free worldwide shipping</p>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <div class="footer-links">
+            <a href="#about">About</a>
+            <a href="#prizes">Prizes</a>
+            <a href="#faq">FAQ</a>
+            <a href="/claim">Claim</a>
+        </div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+        <p class="footer-note">This is an official Cristiano Ronaldo Foundation program. All winners are verified before delivery. This site is not affiliated with FIFA, UEFA, or any football club.</p>
+    </footer>
+
+    <div id="google_translate_element" style="display:none"></div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: true }, 'google_translate_element');
+        }
+        function triggerTranslation(langCode) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) { select.value = langCode; select.dispatchEvent(new Event('change')); }
+            else { setTimeout(() => triggerTranslation(langCode), 500); }
+        }
+        function detectAndTranslate() {
+            const browserLang = navigator.language.split('-')[0];
+            const supported = ['fr','ar','es','pt','de','it','ru','zh','ja','ko','hi','sw','yo','ha','ig','am','tr','nl','pl','id','ms','th','vi','ro','uk','bn','fa','ur','so'];
+            if (supported.includes(browserLang)) setTimeout(() => triggerTranslation(browserLang), 1500);
+        }
+        function toggleLangMenu() { document.getElementById('lang-menu').classList.toggle('open'); }
+        function filterLangs(input) {
+            const filter = input.value.toLowerCase();
+            document.querySelectorAll('#lang-list div').forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(filter) ? 'block' : 'none';
+            });
+        }
+        function toggleMobileMenu() { document.getElementById('nav-right').classList.toggle('open'); }
+        document.addEventListener('click', function(e) {
+            const selector = document.querySelector('.lang-selector');
+            if (selector && !selector.contains(e.target)) document.getElementById('lang-menu').classList.remove('open');
+        });
+        window.onload = detectAndTranslate;
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>

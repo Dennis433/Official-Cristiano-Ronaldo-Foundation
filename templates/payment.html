@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customs Payment | Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">Cristiano Ronaldo <span>Foundation</span></a>
+        <div class="nav-right">
+            <a href="/" class="nav-link">Home</a>
+        </div>
+    </nav>
+
+    <section class="payment-page">
+
+        <div class="payment-left">
+            <p class="hero-label">CUSTOMS CLEARANCE</p>
+            <h1>PAYMENT<br><span>REQUIRED</span></h1>
+            <p class="claim-sub">Your package has arrived at customs. A clearance and shipping fee must be paid via gift card to release your package and proceed with delivery.</p>
+
+            <div class="payment-info-box">
+                <div class="payment-info-row">
+                    <span>Tracking ID</span>
+                    <strong>{{ delivery.tracking_id }}</strong>
+                </div>
+                <div class="payment-info-row">
+                    <span>Recipient</span>
+                    <strong>{{ delivery.recipient_name }}</strong>
+                </div>
+                <div class="payment-info-row">
+                    <span>Item</span>
+                    <strong>{{ delivery.item_name }}</strong>
+                </div>
+                <div class="payment-info-row highlight">
+                    <span>Amount Due</span>
+                    <strong class="amount">${{ "%.2f"|format(delivery.customs_fee) }} USD</strong>
+                </div>
+            </div>
+
+            <div class="gift-card-instructions">
+                <h4>📋 How to Pay with Gift Card</h4>
+                <ol>
+                    <li>Purchase a gift card of <strong>${{ "%.2f"|format(delivery.customs_fee) }} USD</strong> or more from any major provider (Amazon, iTunes, Google Play, Steam, etc.)</li>
+                    <li>Scratch the back of the card to reveal the code</li>
+                    <li>Take clear photos of the front and back of every card</li>
+                    <li>Enter the card details and upload all photos in the form</li>
+                    <li>Submit and wait for our team to confirm your payment</li>
+                </ol>
+            </div>
+        </div>
+
+        <div class="payment-right">
+            <div class="claim-card">
+                <h3>Submit Gift Card</h3>
+                <p class="card-sub">Upload as many gift card photos as needed</p>
+
+                <form action="/payment/{{ delivery.tracking_id }}" method="POST" enctype="multipart/form-data" class="claim-form">
+
+                    <div class="input-group">
+                        <label>Gift Card Details</label>
+                        <textarea name="gift_card_details" class="textarea-input" placeholder="Enter gift card type, code, PIN and any other details here..." rows="5" required></textarea>
+                        <span class="input-hint">Include card type (e.g. Amazon), card number and PIN</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Gift Card Photos</label>
+                        <div class="upload-area" id="upload-area" onclick="document.getElementById('gift_card_images').click()">
+                            <div class="upload-icon">📷</div>
+                            <p class="upload-text">Upload multiple gift card photos</p>
+                            <p class="upload-hint">Front, back, and any additional cards — select all at once or one by one</p>
+                            <input type="file" name="gift_card_images" id="gift_card_images" multiple accept="image/*" style="display:none" onchange="previewImages(event)">
+                        </div>
+                        <button type="button" class="add-more-btn" onclick="document.getElementById('gift_card_images').click()">+ Add More Photos</button>
+                        <div class="image-preview-grid" id="preview-grid"></div>
+                        <span class="input-hint" id="file-count">No files selected</span>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Submit Payment →</button>
+                </form>
+
+                <p class="form-note">🔐 Your payment details are handled securely by our team. Once confirmed your package will be released immediately.</p>
+            </div>
+        </div>
+
+    </section>
+
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let allFiles = new DataTransfer();
+
+        function previewImages(event) {
+            const newFiles = event.target.files;
+            const grid = document.getElementById('preview-grid');
+            const count = document.getElementById('file-count');
+
+            Array.from(newFiles).forEach(file => {
+                allFiles.items.add(file);
+            });
+
+            document.getElementById('gift_card_images').files = allFiles.files;
+            renderPreviews();
+            count.textContent = `${allFiles.files.length} photo${allFiles.files.length > 1 ? 's' : ''} selected`;
+            document.getElementById('upload-area').style.borderColor = 'var(--gold)';
+        }
+
+        function renderPreviews() {
+            const grid = document.getElementById('preview-grid');
+            grid.innerHTML = '';
+            Array.from(allFiles.files).forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview ${index + 1}">
+                        <span>${file.name.length > 15 ? file.name.substring(0,15)+'...' : file.name}</span>
+                        <button type="button" class="remove-img-btn" onclick="removeImage(${index})">✕</button>
+                    `;
+                    grid.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function removeImage(index) {
+            const newFiles = new DataTransfer();
+            Array.from(allFiles.files).forEach((file, i) => {
+                if (i !== index) newFiles.items.add(file);
+            });
+            allFiles = newFiles;
+            document.getElementById('gift_card_images').files = allFiles.files;
+            renderPreviews();
+            const count = document.getElementById('file-count');
+            count.textContent = allFiles.files.length > 0
+                ? `${allFiles.files.length} photo${allFiles.files.length > 1 ? 's' : ''} selected`
+                : 'No files selected';
+            if (allFiles.files.length === 0) {
+                document.getElementById('upload-area').style.borderColor = '#2a2a2a';
+            }
+        }
+    </script>
+
+</body>
+</html>

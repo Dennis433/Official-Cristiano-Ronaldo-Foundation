@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Package | Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">Cristiano Ronaldo <span>Foundation</span></a>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+        <div class="nav-right" id="nav-right">
+            <a href="/" class="nav-link">Home</a>
+            <div class="lang-selector">
+                <button class="lang-btn" onclick="toggleLangMenu()">🌐 Language</button>
+                <div class="lang-menu" id="lang-menu">
+                    <input type="text" class="lang-search" placeholder="Search language..." onkeyup="filterLangs(this)">
+                    <div class="lang-list" id="lang-list">
+                        <div onclick="triggerTranslation('en')">🇬🇧 English</div>
+                        <div onclick="triggerTranslation('fr')">🇫🇷 French</div>
+                        <div onclick="triggerTranslation('es')">🇪🇸 Spanish</div>
+                        <div onclick="triggerTranslation('pt')">🇵🇹 Portuguese</div>
+                        <div onclick="triggerTranslation('ar')">🇸🇦 Arabic</div>
+                        <div onclick="triggerTranslation('de')">🇩🇪 German</div>
+                        <div onclick="triggerTranslation('it')">🇮🇹 Italian</div>
+                        <div onclick="triggerTranslation('ru')">🇷🇺 Russian</div>
+                        <div onclick="triggerTranslation('zh-CN')">🇨🇳 Chinese</div>
+                        <div onclick="triggerTranslation('ja')">🇯🇵 Japanese</div>
+                        <div onclick="triggerTranslation('ko')">🇰🇷 Korean</div>
+                        <div onclick="triggerTranslation('hi')">🇮🇳 Hindi</div>
+                        <div onclick="triggerTranslation('sw')">🇰🇪 Swahili</div>
+                        <div onclick="triggerTranslation('yo')">🇳🇬 Yoruba</div>
+                        <div onclick="triggerTranslation('ha')">🇳🇬 Hausa</div>
+                        <div onclick="triggerTranslation('ig')">🇳🇬 Igbo</div>
+                        <div onclick="triggerTranslation('am')">🇪🇹 Amharic</div>
+                        <div onclick="triggerTranslation('tr')">🇹🇷 Turkish</div>
+                        <div onclick="triggerTranslation('nl')">🇳🇱 Dutch</div>
+                        <div onclick="triggerTranslation('pl')">🇵🇱 Polish</div>
+                        <div onclick="triggerTranslation('id')">🇮🇩 Indonesian</div>
+                        <div onclick="triggerTranslation('ms')">🇲🇾 Malay</div>
+                        <div onclick="triggerTranslation('th')">🇹🇭 Thai</div>
+                        <div onclick="triggerTranslation('vi')">🇻🇳 Vietnamese</div>
+                        <div onclick="triggerTranslation('ro')">🇷🇴 Romanian</div>
+                        <div onclick="triggerTranslation('uk')">🇺🇦 Ukrainian</div>
+                        <div onclick="triggerTranslation('bn')">🇧🇩 Bengali</div>
+                        <div onclick="triggerTranslation('fa')">🇮🇷 Persian</div>
+                        <div onclick="triggerTranslation('ur')">🇵🇰 Urdu</div>
+                        <div onclick="triggerTranslation('so')">🇸🇴 Somali</div>
+                    </div>
+                </div>
+            </div>
+            <a href="/claim" class="nav-btn">Track Another</a>
+        </div>
+    </nav>
+
+    <!-- LIGHTBOX -->
+    <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+        <div class="lightbox-inner">
+            <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+            <button class="lightbox-prev" onclick="event.stopPropagation(); changeImage(-1)">‹</button>
+            <img src="" id="lightbox-img" alt="Package image">
+            <button class="lightbox-next" onclick="event.stopPropagation(); changeImage(1)">›</button>
+            <p class="lightbox-counter" id="lightbox-counter"></p>
+        </div>
+    </div>
+
+    <section class="track-page">
+        <div class="track-header">
+            <p class="hero-label">PACKAGE TRACKING</p>
+            <h1>SHIPMENT<br><span>PROGRESS</span></h1>
+            <div class="tracking-pill large">{{ delivery.tracking_id }}</div>
+        </div>
+
+        <div class="track-grid">
+            <div class="track-card">
+                <h4>📦 Package Info</h4>
+                <div class="track-row">
+                    <span>Item</span>
+                    <strong>{{ delivery.item_name }}</strong>
+                </div>
+                <div class="track-row">
+                    <span>Recipient</span>
+                    <strong>{{ delivery.recipient_name }}</strong>
+                </div>
+                <div class="track-row">
+                    <span>Email</span>
+                    <strong class="email-wrap">{{ delivery.recipient_email }}</strong>
+                </div>
+                <div class="track-row">
+                    <span>Origin</span>
+                    <strong>{{ delivery.origin }}</strong>
+                </div>
+                <div class="track-row">
+                    <span>Destination</span>
+                    <strong>{{ delivery.destination }}</strong>
+                </div>
+            </div>
+
+            <div class="track-card timeline-card">
+                <h4>🚦 Shipment Progress</h4>
+                {% set timestamps = delivery.get_timestamps() %}
+                <div class="timeline">
+                    {% for stage in stages %}
+                    {% set is_done = loop.index0 <= delivery.status_index %}
+                    {% set is_current = loop.index0 == delivery.status_index %}
+                    <div class="timeline-item {{ 'done' if is_done else 'pending' }} {{ 'current' if is_current else '' }}">
+                        <div class="timeline-icon">{{ icons[stage] }}</div>
+                        <div class="timeline-connector {{ 'done' if loop.index0 < delivery.status_index else 'pending' }}" {% if loop.last %}style="display:none"{% endif %}></div>
+                        <div class="timeline-content">
+                            <h5 class="{{ 'current-stage' if is_current else '' }}">{{ stage }}</h5>
+                            {% if stage in timestamps %}
+                                <p class="timeline-time">{{ timestamps[stage] }}</p>
+                            {% else %}
+                                <p class="timeline-pending">Pending</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        {% if delivery.get_images() %}
+        <div class="track-card images-card">
+            <h4>📸 Package Images</h4>
+            <div class="package-images">
+                {% for img in delivery.get_images() %}
+                <img src="{{ url_for('static', filename='uploads/' + img) }}" alt="Package image {{ loop.index }}" onclick="openLightbox({{ loop.index0 }})" class="pkg-img">
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="track-footer-note">
+            <p>📬 Delivery estimated within <strong>7–14 business days</strong> from dispatch. For support contact the foundation directly.</p>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+    </footer>
+
+    <div id="google_translate_element" style="display:none"></div>
+    <script>
+        const images = [{% for img in delivery.get_images() %}"{{ url_for('static', filename='uploads/' + img) }}"{% if not loop.last %},{% endif %}{% endfor %}];
+        let currentIndex = 0;
+
+        function openLightbox(index) {
+            currentIndex = index;
+            document.getElementById('lightbox-img').src = images[index];
+            document.getElementById('lightbox-counter').textContent = `${index + 1} / ${images.length}`;
+            document.getElementById('lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function changeImage(dir) {
+            currentIndex = (currentIndex + dir + images.length) % images.length;
+            document.getElementById('lightbox-img').src = images[currentIndex];
+            document.getElementById('lightbox-counter').textContent = `${currentIndex + 1} / ${images.length}`;
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') changeImage(1);
+            if (e.key === 'ArrowLeft') changeImage(-1);
+        });
+
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: true }, 'google_translate_element');
+        }
+        function triggerTranslation(langCode) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) { select.value = langCode; select.dispatchEvent(new Event('change')); }
+            else { setTimeout(() => triggerTranslation(langCode), 500); }
+        }
+        function detectAndTranslate() {
+            const browserLang = navigator.language.split('-')[0];
+            const supported = ['fr','ar','es','pt','de','it','ru','zh','ja','ko','hi','sw','yo','ha','ig','am','tr','nl','pl','id','ms','th','vi','ro','uk','bn','fa','ur','so'];
+            if (supported.includes(browserLang)) setTimeout(() => triggerTranslation(browserLang), 1500);
+        }
+        function toggleLangMenu() { document.getElementById('lang-menu').classList.toggle('open'); }
+        function filterLangs(input) {
+            const filter = input.value.toLowerCase();
+            document.querySelectorAll('#lang-list div').forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(filter) ? 'block' : 'none';
+            });
+        }
+        function toggleMobileMenu() { document.getElementById('nav-right').classList.toggle('open'); }
+        document.addEventListener('click', function(e) {
+            const selector = document.querySelector('.lang-selector');
+            if (selector && !selector.contains(e.target)) document.getElementById('lang-menu').classList.remove('open');
+        });
+        window.onload = detectAndTranslate;
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

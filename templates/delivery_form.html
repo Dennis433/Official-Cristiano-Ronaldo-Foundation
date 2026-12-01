@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Delivery | Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <a href="/admin" class="logo">Cristiano Ronaldo <span>Foundation</span></a>
+        <a href="/admin" class="nav-btn">← Back to Dashboard</a>
+    </nav>
+
+    <section class="claim-page" style="max-width:900px;">
+        <div class="claim-left">
+            <p class="hero-label">AGENT PORTAL</p>
+            <h1>CREATE<br><span>NEW<br>DELIVERY</span></h1>
+            <p class="claim-sub">Fill in the winner's details, generate a unique tracking ID, set customs fee if applicable, and upload package images.</p>
+            <div class="trust-badges">
+                <div class="badge">📦 Tracked</div>
+                <div class="badge">🔒 Secure</div>
+                <div class="badge">🌍 Global</div>
+            </div>
+        </div>
+
+        <div class="claim-right">
+            <div class="claim-card">
+                <h3>Delivery Details</h3>
+                <p class="card-sub">All fields are required except customs fee</p>
+
+                <form action="/admin/create" method="POST" enctype="multipart/form-data" class="claim-form">
+
+                    <div class="input-group">
+                        <label>Tracking ID</label>
+                        <div class="tracking-row">
+                            <input type="text" name="tracking_id" id="tracking_id" value="{{ tracking_id }}" required>
+                            <button type="button" class="gen-btn" onclick="generateID()">Generate ID</button>
+                        </div>
+                        <span class="input-hint">Auto-generated — you can also edit it</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Item / Shipment Name</label>
+                        <input type="text" name="item_name" placeholder="e.g. Signed CR7 Jersey" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Recipient Name</label>
+                        <input type="text" name="recipient_name" placeholder="Full name" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Recipient Email</label>
+                        <input type="email" name="recipient_email" placeholder="customer@email.com" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Origin Country</label>
+                        <input type="text" name="origin" placeholder="e.g. Portugal" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Destination Country</label>
+                        <input type="text" name="destination" placeholder="e.g. United Kingdom" required>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Customs Clearance & Shipping Fee (USD)</label>
+                        <input type="number" name="customs_fee" placeholder="e.g. 150 — leave 0 if none" min="0" step="0.01" value="0">
+                        <span class="input-hint">Winner will be asked to pay this via gift card when package reaches customs</span>
+                    </div>
+
+                    <div class="input-group">
+                        <label>Package Images</label>
+                        <div class="upload-area" id="upload-area" onclick="document.getElementById('images').click()">
+                            <div class="upload-icon">📸</div>
+                            <p class="upload-text">Click to upload package images</p>
+                            <p class="upload-hint">PNG, JPG, WEBP up to 16MB — multiple allowed</p>
+                            <input type="file" name="images" id="images" multiple accept="image/*" style="display:none" onchange="previewImages(event)">
+                        </div>
+                        <div class="image-preview-grid" id="preview-grid"></div>
+                        <span class="input-hint" id="file-count">No files selected</span>
+                    </div>
+
+                    <button type="submit" class="submit-btn">Create Delivery →</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function generateID() {
+            let id = 'CR7-';
+            for (let i = 0; i < 10; i++) id += Math.floor(Math.random() * 10);
+            document.getElementById('tracking_id').value = id;
+        }
+
+        function previewImages(event) {
+            const files = event.target.files;
+            const grid = document.getElementById('preview-grid');
+            const count = document.getElementById('file-count');
+            grid.innerHTML = '';
+            if (files.length === 0) { count.textContent = 'No files selected'; return; }
+            count.textContent = `${files.length} file${files.length > 1 ? 's' : ''} selected`;
+            Array.from(files).forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const div = document.createElement('div');
+                    div.className = 'preview-item';
+                    div.innerHTML = `<img src="${e.target.result}" alt="Preview ${index + 1}"><span>${file.name.length > 15 ? file.name.substring(0, 15) + '...' : file.name}</span>`;
+                    grid.appendChild(div);
+                };
+                reader.readAsDataURL(file);
+            });
+            document.getElementById('upload-area').style.borderColor = 'var(--gold)';
+        }
+    </script>
+</body>
+</html>

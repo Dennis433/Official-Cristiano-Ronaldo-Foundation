@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">Cristiano Ronaldo <span>Foundation</span></a>
+        <div class="nav-right">
+            <a href="/admin/create" class="nav-btn">+ Create Delivery</a>
+            <a href="/logout" class="nav-btn outline">Logout</a>
+        </div>
+    </nav>
+
+    <section class="dashboard">
+
+        <div class="dashboard-header">
+            <div>
+                <p class="hero-label">ADMIN PANEL</p>
+                <h2>All Deliveries</h2>
+            </div>
+            <a href="/admin/create" class="btn-primary">+ Create New Delivery</a>
+        </div>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                <div class="flash-success">{{ messages[0] }}</div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- PENDING PAYMENTS ALERT -->
+        {% if pending_payments %}
+        <div class="pending-payments-alert">
+            <h4>🔔 {{ pending_payments|length }} Payment{{ 's' if pending_payments|length > 1 else '' }} Awaiting Confirmation</h4>
+            {% for p in pending_payments %}
+            <div class="pending-payment-item">
+                <div class="pending-payment-info">
+                    <span class="tracking-pill">{{ p.tracking_id }}</span>
+                    <strong>{{ p.recipient_name }}</strong>
+                    <small>{{ p.recipient_email }}</small>
+                    <span class="amount-badge">${{ "%.2f"|format(p.customs_fee) }} USD</span>
+                    {% if p.payment_submitted_at %}
+                    <small style="color:#666">Submitted: {{ p.payment_submitted_at.strftime('%b %d • %I:%M %p') }}</small>
+                    {% endif %}
+                </div>
+                <div class="pending-payment-details">
+                    <p class="gift-card-text">{{ p.payment_gift_card_details }}</p>
+                    {% if p.get_giftcard_images() %}
+                    <div class="giftcard-images">
+                        {% for img in p.get_giftcard_images() %}
+                        <img src="{{ url_for('static', filename='uploads/giftcards/' + img) }}" alt="Gift card" onclick="openAdminLightbox(this.src)">
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="pending-payment-actions">
+                    <a href="/admin/confirm_payment/{{ p.id }}" class="action-btn forward" onclick="return confirm('Confirm this payment?')">✅ Confirm Payment</a>
+                    <a href="/admin/reject_payment/{{ p.id }}" class="action-btn back" onclick="return confirm('Reject and ask user to resubmit?')">❌ Reject</a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- DELIVERIES TABLE -->
+        {% if deliveries %}
+        <div class="table-wrap">
+            <table class="delivery-table">
+                <thead>
+                    <tr>
+                        <th>Tracking ID</th>
+                        <th>Item</th>
+                        <th>Recipient</th>
+                        <th>Route</th>
+                        <th>Customs Fee</th>
+                        <th>Payment</th>
+                        <th>Status</th>
+                        <th>Progress</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in deliveries %}
+                    <tr>
+                        <td><span class="tracking-pill">{{ d.tracking_id }}</span></td>
+                        <td>{{ d.item_name }}</td>
+                        <td>
+                            <strong>{{ d.recipient_name }}</strong><br>
+                            <small>{{ d.recipient_email }}</small>
+                        </td>
+                        <td>
+                            <small>{{ d.origin }}</small><br>
+                            <small>→ {{ d.destination }}</small>
+                        </td>
+                        <td>
+                            {% if d.customs_fee > 0 %}
+                            <span style="color:var(--gold); font-weight:700">${{ "%.2f"|format(d.customs_fee) }}</span>
+                            {% else %}
+                            <span style="color:#444">None</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if d.customs_fee > 0 %}
+                                {% if d.payment_status == 'confirmed' %}
+                                <span class="pay-badge confirmed">✅ Confirmed</span>
+                                {% elif d.payment_status == 'pending' %}
+                                <span class="pay-badge pending">🟡 Pending</span>
+                                {% else %}
+                                <span class="pay-badge unpaid">⏸ Unpaid</span>
+                                {% endif %}
+                            {% else %}
+                            <span style="color:#444">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="status-pill {{ d.current_status() | lower | replace(' ', '-') }}">
+                                {{ d.current_status() }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="mini-progress-bar">
+                                <div class="mini-progress" style="width: {{ ((d.status_index + 1) / stages|length * 100)|int }}%"></div>
+                            </div>
+                            <small style="color:#555">{{ d.status_index + 1 }} / {{ stages|length }}</small>
+                        </td>
+                        <td>
+                            <div class="action-btns">
+                                {% if d.status_index > 0 %}
+                                <a href="/admin/update_status/{{ d.id }}/back" class="action-btn back">← Back</a>
+                                {% endif %}
+                                {% if d.status_index < stages|length - 1 %}
+                                <a href="/admin/update_status/{{ d.id }}/forward" class="action-btn forward">Next →</a>
+                                {% endif %}
+                                <a href="/admin/delete/{{ d.id }}" class="delete-btn" onclick="return confirm('Delete this delivery?')">Delete</a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <p>🚚</p>
+            <h3>No deliveries yet</h3>
+            <p>Create your first delivery to get started.</p>
+            <a href="/admin/create" class="btn-primary" style="margin-top:20px">+ Create Delivery</a>
+        </div>
+        {% endif %}
+    </section>
+
+    <!-- ADMIN LIGHTBOX -->
+    <div class="lightbox" id="admin-lightbox" onclick="closeAdminLightbox()">
+        <div class="lightbox-inner">
+            <button class="lightbox-close" onclick="closeAdminLightbox()">✕</button>
+            <img src="" id="admin-lightbox-img" alt="Gift card">
+        </div>
+    </div>
+
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+    </footer>
+
+    <script>
+        function openAdminLightbox(src) {
+            document.getElementById('admin-lightbox-img').src = src;
+            document.getElementById('admin-lightbox').classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        function closeAdminLightbox() {
+            document.getElementById('admin-lightbox').classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') closeAdminLightbox();
+        });
+    </script>
+
+</body>
+</html>

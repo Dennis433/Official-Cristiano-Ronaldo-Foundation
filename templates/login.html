@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">Cristiano Ronaldo <span>Foundation</span></a>
+        <div class="nav-right">
+            <a href="/" class="nav-btn">← Back Home</a>
+        </div>
+    </nav>
+
+    <section class="auth-page">
+        <div class="auth-card">
+            <p class="hero-label">ADMIN ACCESS</p>
+            <h2>SIGN IN</h2>
+            <p class="card-sub">Authorized personnel only</p>
+            {% with messages = get_flashed_messages() %}
+                {% if messages %}
+                    <div class="flash-error">{{ messages[0] }}</div>
+                {% endif %}
+            {% endwith %}
+            <form action="/admin" method="POST" class="claim-form">
+                <div class="input-group">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter username" required>
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter password" required>
+                </div>
+                <button type="submit" class="submit-btn">Login →</button>
+            </form>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+    </footer>
+
+</body>
+</html>

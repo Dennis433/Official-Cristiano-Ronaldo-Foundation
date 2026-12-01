@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claim Your Prize | Cristiano Ronaldo Foundation</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <nav>
+        <a href="/" class="logo">Cristiano Ronaldo <span>Foundation</span></a>
+        <button class="mobile-menu-btn" onclick="toggleMobileMenu()">☰</button>
+        <div class="nav-right" id="nav-right">
+            <a href="/" class="nav-link">Home</a>
+            <div class="lang-selector">
+                <button class="lang-btn" onclick="toggleLangMenu()">🌐 Language</button>
+                <div class="lang-menu" id="lang-menu">
+                    <input type="text" class="lang-search" placeholder="Search language..." onkeyup="filterLangs(this)">
+                    <div class="lang-list" id="lang-list">
+                        <div onclick="triggerTranslation('en')">🇬🇧 English</div>
+                        <div onclick="triggerTranslation('fr')">🇫🇷 French</div>
+                        <div onclick="triggerTranslation('es')">🇪🇸 Spanish</div>
+                        <div onclick="triggerTranslation('pt')">🇵🇹 Portuguese</div>
+                        <div onclick="triggerTranslation('ar')">🇸🇦 Arabic</div>
+                        <div onclick="triggerTranslation('de')">🇩🇪 German</div>
+                        <div onclick="triggerTranslation('it')">🇮🇹 Italian</div>
+                        <div onclick="triggerTranslation('ru')">🇷🇺 Russian</div>
+                        <div onclick="triggerTranslation('zh-CN')">🇨🇳 Chinese</div>
+                        <div onclick="triggerTranslation('ja')">🇯🇵 Japanese</div>
+                        <div onclick="triggerTranslation('ko')">🇰🇷 Korean</div>
+                        <div onclick="triggerTranslation('hi')">🇮🇳 Hindi</div>
+                        <div onclick="triggerTranslation('sw')">🇰🇪 Swahili</div>
+                        <div onclick="triggerTranslation('yo')">🇳🇬 Yoruba</div>
+                        <div onclick="triggerTranslation('ha')">🇳🇬 Hausa</div>
+                        <div onclick="triggerTranslation('ig')">🇳🇬 Igbo</div>
+                        <div onclick="triggerTranslation('am')">🇪🇹 Amharic</div>
+                        <div onclick="triggerTranslation('tr')">🇹🇷 Turkish</div>
+                        <div onclick="triggerTranslation('nl')">🇳🇱 Dutch</div>
+                        <div onclick="triggerTranslation('pl')">🇵🇱 Polish</div>
+                        <div onclick="triggerTranslation('id')">🇮🇩 Indonesian</div>
+                        <div onclick="triggerTranslation('ms')">🇲🇾 Malay</div>
+                        <div onclick="triggerTranslation('th')">🇹🇭 Thai</div>
+                        <div onclick="triggerTranslation('vi')">🇻🇳 Vietnamese</div>
+                        <div onclick="triggerTranslation('ro')">🇷🇴 Romanian</div>
+                        <div onclick="triggerTranslation('uk')">🇺🇦 Ukrainian</div>
+                        <div onclick="triggerTranslation('bn')">🇧🇩 Bengali</div>
+                        <div onclick="triggerTranslation('fa')">🇮🇷 Persian</div>
+                        <div onclick="triggerTranslation('ur')">🇵🇰 Urdu</div>
+                        <div onclick="triggerTranslation('so')">🇸🇴 Somali</div>
+                    </div>
+                </div>
+            </div>
+            <a href="/" class="nav-btn">← Back Home</a>
+        </div>
+    </nav>
+
+    <section class="claim-page">
+        <div class="claim-left">
+            <p class="hero-label">WINNER VERIFICATION</p>
+            <h1>TRACK YOUR<br><span>PACKAGE</span></h1>
+            <p class="claim-sub">Enter your email address and unique tracking number exactly as provided in your notification to verify and track your delivery.</p>
+            <div class="trust-badges">
+                <div class="badge">🔒 Secure</div>
+                <div class="badge">✅ Verified</div>
+                <div class="badge">🌍 Worldwide</div>
+            </div>
+        </div>
+        <div class="claim-right">
+            <div class="claim-card">
+                <h3>Verify & Track</h3>
+                <p class="card-sub">Both fields must match your winner notification</p>
+                {% with messages = get_flashed_messages() %}
+                    {% if messages %}
+                        <div class="flash-error">{{ messages[0] }}</div>
+                    {% endif %}
+                {% endwith %}
+                <form action="/verify" method="POST" class="claim-form">
+                    <div class="input-group">
+                        <label for="email">Your Email Address</label>
+                        <input type="email" id="email" name="email" placeholder="e.g. yourname@email.com" autocomplete="off" required>
+                        <span class="input-hint">Use the email your notification was sent to</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="tracking">Package Tracking Number</label>
+                        <input type="text" id="tracking" name="tracking_number" placeholder="e.g. CR7-2025XXXXXX" autocomplete="off" required>
+                        <span class="input-hint">Check your email or SMS for this code</span>
+                    </div>
+                    <button type="submit" class="submit-btn">Track My Package →</button>
+                </form>
+                <p class="form-note">🔐 Your information is encrypted and secure. We will never ask for payment.</p>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="footer-logo">Cristiano Ronaldo <span>Foundation</span></div>
+        <p>© 2025 Cristiano Ronaldo Foundation. All rights reserved.</p>
+    </footer>
+
+    <div id="google_translate_element" style="display:none"></div>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({ pageLanguage: 'en', autoDisplay: true }, 'google_translate_element');
+        }
+        function triggerTranslation(langCode) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) { select.value = langCode; select.dispatchEvent(new Event('change')); }
+            else { setTimeout(() => triggerTranslation(langCode), 500); }
+        }
+        function detectAndTranslate() {
+            const browserLang = navigator.language.split('-')[0];
+            const supported = ['fr','ar','es','pt','de','it','ru','zh','ja','ko','hi','sw','yo','ha','ig','am','tr','nl','pl','id','ms','th','vi','ro','uk','bn','fa','ur','so'];
+            if (supported.includes(browserLang)) setTimeout(() => triggerTranslation(browserLang), 1500);
+        }
+        function toggleLangMenu() { document.getElementById('lang-menu').classList.toggle('open'); }
+        function filterLangs(input) {
+            const filter = input.value.toLowerCase();
+            document.querySelectorAll('#lang-list div').forEach(item => {
+                item.style.display = item.textContent.toLowerCase().includes(filter) ? 'block' : 'none';
+            });
+        }
+        function toggleMobileMenu() { document.getElementById('nav-right').classList.toggle('open'); }
+        document.addEventListener('click', function(e) {
+            const selector = document.querySelector('.lang-selector');
+            if (selector && !selector.contains(e.target)) document.getElementById('lang-menu').classList.remove('open');
+        });
+        window.onload = detectAndTranslate;
+    </script>
+    <script src="//translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>
