@@ -8,13 +8,21 @@ import json
 
 app = Flask(__name__)
 app.secret_key = 'cr7_secret_key_2025'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///giveaway.db'
+
+# DATABASE
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', f'sqlite:///{os.path.join(BASE_DIR, "instance", "giveaway.db")}')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
-app.config['UPLOAD_FOLDER'] = 'static/uploads'
+
+# UPLOADS
+UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
+GIFTCARD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads', 'giftcards')
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 app.config['MAX_CONTENT_LENGTH'] = 16 * 1024 * 1024
 
-os.makedirs('static/uploads', exist_ok=True)
-os.makedirs('static/uploads/giftcards', exist_ok=True)
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+os.makedirs(GIFTCARD_FOLDER, exist_ok=True)
+os.makedirs(os.path.join(BASE_DIR, 'instance'), exist_ok=True)
 
 db = SQLAlchemy(app)
 
@@ -138,13 +146,11 @@ def track(tracking_id):
         flash('Tracking number not found.')
         return redirect(url_for('claim'))
 
-    # If at customs stage and has fee and not yet paid/confirmed
     if (delivery.status_index == CUSTOMS_STAGE_INDEX and
             delivery.customs_fee > 0 and
             delivery.payment_status == 'unpaid'):
         return redirect(url_for('payment', tracking_id=tracking_id))
 
-    # If payment submitted waiting for confirmation
     if (delivery.status_index == CUSTOMS_STAGE_INDEX and
             delivery.payment_status == 'pending'):
         return render_template('payment_pending.html', delivery=delivery)
@@ -165,7 +171,7 @@ def payment(tracking_id):
             if file and allowed_file(file.filename):
                 ext = file.filename.rsplit('.', 1)[1].lower()
                 filename = f"gc_{tracking_id}_{len(uploaded_images)+1}.{ext}"
-                file.save(os.path.join('static/uploads/giftcards', filename))
+                file.save(os.path.join(GIFTCARD_FOLDER, filename))
                 uploaded_images.append(filename)
 
         delivery.payment_gift_card_details = gift_card_details
@@ -173,7 +179,6 @@ def payment(tracking_id):
         delivery.payment_status = 'pending'
         delivery.payment_submitted_at = datetime.utcnow()
         db.session.commit()
-
         return redirect(url_for('track', tracking_id=tracking_id))
 
     return render_template('payment.html', delivery=delivery)
@@ -211,7 +216,7 @@ def create_delivery():
             if file and allowed_file(file.filename):
                 ext = file.filename.rsplit('.', 1)[1].lower()
                 filename = f"{request.form.get('tracking_id')}_{len(uploaded_images)+1}.{ext}"
-                file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
+                file.save(os.path.join(UPLOAD_FOLDER, filename))
                 uploaded_images.append(filename)
 
         timestamps = {STAGES[0]: datetime.utcnow().strftime('%b %d %Y • %I:%M %p')}
@@ -267,7 +272,6 @@ def update_status(id, direction):
     delivery = Delivery.query.get_or_404(id)
     timestamps = delivery.get_timestamps()
 
-    # Block moving forward past customs if payment not confirmed
     if (direction == 'forward' and
             delivery.status_index == CUSTOMS_STAGE_INDEX and
             delivery.customs_fee > 0 and
